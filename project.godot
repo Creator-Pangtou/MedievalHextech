@@ -1,0 +1,14 @@
+; Engine configuration file.
+; Best edited using the editor UI.
+
+config_version=5
+
+[application]
+
+config/name="MedievalHextech"
+config/features=PackedStringArray("4.5", "C#")
+config/icon="res://icon.svg"
+
+[dotnet]
+
+project/assembly_name="MedievalHextech"

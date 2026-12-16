@@ -1,0 +1,15 @@
+{
+  "HEXTECH_POOL.MEDIEVAL_PLAGUE_DOCTOR": "Medieval Spire · Plague Doctor",
+  "HEXTECH_POOL.MEDIEVAL_BARD": "Medieval Spire · Bard",
+  "HEXTECH_POOL.MEDIEVAL_THIEF": "Medieval Spire · Thief",
+  "HEXTECH_POOL.MEDIEVAL_PALADIN": "Medieval Spire · Paladin",
+  "HEXTECH_POOL.MEDIEVAL_SCHOLAR": "Medieval Spire · Scholar",
+  "MEDIEVALHEXTECH_SECTION": "Medieval Spire",
+  "MHT_RUNES_SUBCATEGORY": "[gold]Medieval Spire Hextech[/gold]: Hextech runes only Medieval Spire characters can roll.",
+
+  "MHT_CHARACTER.PLAGUE_DOCTOR": "[gold]Medieval Spire · Plague Doctor Hextech[/gold]: Hextech runes only the Plague Doctor can roll.",
+  "MHT_CHARACTER.BARD": "[gold]Medieval Spire · Bard Hextech[/gold]: Hextech runes only the Bard can roll.",
+  "MHT_CHARACTER.THIEF": "[gold]Medieval Spire · Thief Hextech[/gold]: Hextech runes only the Thief can roll.",
+  "MHT_CHARACTER.PALADIN": "[gold]Medieval Spire · Paladin Hextech[/gold]: Hextech runes only the Paladin can roll.",
+  "MHT_CHARACTER.SCHOLAR": "[gold]Medieval Spire · Scholar Hextech[/gold]: Hextech runes only the Scholar can roll."
+}

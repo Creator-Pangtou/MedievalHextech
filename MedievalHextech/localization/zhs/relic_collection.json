@@ -1,0 +1,15 @@
+{
+  "HEXTECH_POOL.MEDIEVAL_PLAGUE_DOCTOR": "中古尖塔·瘟疫医生",
+  "HEXTECH_POOL.MEDIEVAL_BARD": "中古尖塔·吟游诗人",
+  "HEXTECH_POOL.MEDIEVAL_THIEF": "中古尖塔·盗贼",
+  "HEXTECH_POOL.MEDIEVAL_PALADIN": "中古尖塔·圣骑士",
+  "HEXTECH_POOL.MEDIEVAL_SCHOLAR": "中古尖塔·学者",
+  "MEDIEVALHEXTECH_SECTION": "中古尖塔",
+  "MHT_RUNES_SUBCATEGORY": "[gold]中古尖塔海克斯[/gold]：仅中古尖塔角色可抽取的海克斯符文。",
+
+  "MHT_CHARACTER.PLAGUE_DOCTOR": "[gold]中古尖塔·瘟疫医生海克斯[/gold]：仅瘟疫医生可抽取的海克斯符文。",
+  "MHT_CHARACTER.BARD": "[gold]中古尖塔·吟游诗人海克斯[/gold]：仅吟游诗人可抽取的海克斯符文。",
+  "MHT_CHARACTER.THIEF": "[gold]中古尖塔·盗贼海克斯[/gold]：仅盗贼可抽取的海克斯符文。",
+  "MHT_CHARACTER.PALADIN": "[gold]中古尖塔·圣骑士海克斯[/gold]：仅圣骑士可抽取的海克斯符文。",
+  "MHT_CHARACTER.SCHOLAR": "[gold]中古尖塔·学者海克斯[/gold]：仅学者可抽取的海克斯符文。"
+}

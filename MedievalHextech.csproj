@@ -1,0 +1,136 @@
+<Project Sdk="Godot.NET.Sdk/4.5.1" InitialTargets="CheckDependencyPaths">
+    <!--
+      MedievalHextech — 中古尖塔 × 海克斯大乱斗拓展包。
+      独立 DLL + 只含本地化的 pck；manifest 依赖 StS2ModBeta / BaseLib，
+      HextechRunes 走反射软依赖（不写进 manifest）。
+    -->
+    <Import Project=".\Sts2PathDiscovery.props"/>
+    <Import Project=".\local.props" Condition="Exists('.\local.props')"/>
+
+    <PropertyGroup>
+        <TargetFramework>net9.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <Publicize>true</Publicize>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+        <AppOutputBase>$(MSBuildProjectDirectory)\</AppOutputBase>
+        <PathMap>$(AppOutputBase)=.\</PathMap>
+        <GodotDisabledSourceGenerators>GodotPluginsInitializer</GodotDisabledSourceGenerators>
+        <!-- 与主模组一致：按 0.111 API 编译，6 参 ModifyDamageMultiplicative 等走 BETA 分支 -->
+        <DefineConstants>$(DefineConstants);BETA</DefineConstants>
+
+        <!-- 游戏引用目录：默认 0.111 基线快照；local.props 可覆盖 -->
+        <Sts2RefsDir Condition="'$(Sts2RefsDir)' == ''">$(MSBuildProjectDirectory)\..\refs\beta-v0.111.0</Sts2RefsDir>
+        <Sts2DataDir Condition="'$(Sts2DataDir)' == ''">$(Sts2RefsDir)</Sts2DataDir>
+
+        <!-- 主模组构建产物（assembly identity = StS2Mod） -->
+        <MedievalSpireDir Condition="'$(MedievalSpireDir)' == ''">$(MSBuildProjectDirectory)\..\StS2Mod-beta</MedievalSpireDir>
+        <MedievalSpireConfiguration Condition="'$(MedievalSpireConfiguration)' == ''">Debug</MedievalSpireConfiguration>
+        <Sts2ModDll Condition="'$(Sts2ModDll)' == ''">$(MedievalSpireDir)\.godot\mono\temp\bin\$(MedievalSpireConfiguration)\StS2Mod.dll</Sts2ModDll>
+
+        <PckOutputPath>$(MSBuildProjectDirectory)\build\MedievalHextech.pck</PckOutputPath>
+        <DeployMod Condition="'$(DeployMod)' == ''">false</DeployMod>
+        <!-- 只导出 pck 到 build/、不拷进游戏 mods 目录 -->
+        <PackageOnly Condition="'$(PackageOnly)' == ''">false</PackageOnly>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <!-- STS004：外部海克斯符文故意不进普通遗物池（由 Hextech 注册到 SharedRelicPool）。 -->
+        <NoWarn>$(NoWarn);MSB3270;STS004</NoWarn>
+    </PropertyGroup>
+
+    <ItemGroup Condition="Exists('$(Sts2DataDir)')">
+        <Reference Include="0Harmony">
+            <HintPath>$(Sts2DataDir)/0Harmony.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="sts2">
+            <HintPath>$(Sts2DataDir)/sts2.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="GodotSharp">
+            <HintPath>$(Sts2DataDir)/GodotSharp.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+    </ItemGroup>
+
+    <ItemGroup Condition="Exists('$(Sts2ModDll)')">
+        <Reference Include="StS2Mod">
+            <HintPath>$(Sts2ModDll)</HintPath>
+            <Private>false</Private>
+        </Reference>
+    </ItemGroup>
+
+    <ItemGroup Condition="$(Publicize)">
+        <PackageReference Include="Krafs.Publicizer" Version="2.3.0" PrivateAssets="All"/>
+        <Publicize Include="sts2" IncludeVirtualMembers="false" IncludeCompilerGeneratedMembers="false"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Alchyr.Sts2.BaseLib" Version="3.4.9" PrivateAssets="All"/>
+        <PackageReference Include="Alchyr.Sts2.ModAnalyzers" Version="*"/>
+        <AdditionalFiles Include="MedievalHextech/localization/**/*.json"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Compile Remove="MedievalHextech/**"/>
+        <EmbeddedResource Remove="MedievalHextech/**"/>
+        <None Include="MedievalHextech/**"/>
+        <None Include="MedievalHextech.json"/>
+        <None Include="project.godot"/>
+        <None Include="export_presets.cfg"/>
+    </ItemGroup>
+
+    <!-- 构建前校验：缺游戏引用或缺主模组产物时给出明确报错 -->
+    <Target Name="CheckDependencyPaths">
+        <Error
+            Text="Slay the Spire 2 data not found at '$(Sts2DataDir)'. Set Sts2DataDir in local.props or build refs."
+            Condition="'$(Sts2DataDir)' == '' or !Exists('$(Sts2DataDir)/sts2.dll')"/>
+        <Error
+            Text="StS2Mod.dll not found at '$(Sts2ModDll)'. Build the main mod first: dotnet build ..\StS2Mod-beta\StS2Mod.csproj -c Debug"
+            Condition="!Exists('$(Sts2ModDll)')"/>
+    </Target>
+
+    <!-- Godot headless 导出需要能解析项目程序集的依赖 -->
+    <Target Name="CopyExportDepsToOutput" AfterTargets="Build" BeforeTargets="GodotPublish"
+            Condition="('$(DeployMod)' == 'true' or '$(PackageOnly)' == 'true') and '$(GodotPath)' != '' and Exists('$(GodotPath)')">
+        <PropertyGroup>
+            <_NuGetPkgRoot Condition="'$(NuGetPackageRoot)' != ''">$(NuGetPackageRoot)</_NuGetPkgRoot>
+            <_NuGetPkgRoot Condition="'$(_NuGetPkgRoot)' == ''">$(USERPROFILE)\.nuget\packages</_NuGetPkgRoot>
+        </PropertyGroup>
+        <ItemGroup>
+            <_ExportDep Include="$(Sts2DataDir)/sts2.dll"/>
+            <_ExportDep Include="$(Sts2DataDir)/0Harmony.dll"/>
+            <_ExportDep Include="$(_NuGetPkgRoot)/alchyr.sts2.baselib/3.4.9/lib/net9.0/BaseLib.dll"/>
+            <_ExportDep Include="$(Sts2ModDll)"/>
+        </ItemGroup>
+        <Copy SourceFiles="@(_ExportDep)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true"/>
+    </Target>
+
+    <!-- 仅在显式 -p:DeployMod=true 时导出 pck -->
+    <Target Name="GodotPublish" AfterTargets="Build" BeforeTargets="DeployToMods"
+            Condition="('$(DeployMod)' == 'true' or '$(PackageOnly)' == 'true') and '$(GodotPath)' != '' and Exists('$(GodotPath)') and '$(IsInnerGodotExport)' != 'true'">
+        <Message Text="Importing Godot resources" Importance="high"/>
+        <Exec Command="&quot;$(GodotPath)&quot; --headless --path &quot;$(MSBuildProjectDirectory)&quot; --import"
+              EnvironmentVariables="IsInnerGodotExport=true;MSBUILDDISABLENODEEREUSE=1"
+              WorkingDirectory="$(MSBuildProjectDirectory)"
+              ContinueOnError="WarnAndContinue"/>
+        <Message Text="Exporting MedievalHextech.pck" Importance="high"/>
+        <MakeDir Directories="$(MSBuildProjectDirectory)\build"/>
+        <Exec Command="&quot;$(GodotPath)&quot; --headless --export-pack &quot;BasicExport&quot; &quot;$(PckOutputPath)&quot;"
+              EnvironmentVariables="IsInnerGodotExport=true;MSBUILDDISABLENODEEREUSE=1"
+              WorkingDirectory="$(MSBuildProjectDirectory)"
+              ContinueOnError="WarnAndContinue"/>
+    </Target>
+
+    <!-- 仅在显式 -p:DeployMod=true 时拷贝到 mods 目录 -->
+    <Target Name="DeployToMods" AfterTargets="GodotPublish" Condition="'$(DeployMod)' == 'true'">
+        <Message Text="Deploying MedievalHextech to $(ModsPath)MedievalHextech/" Importance="high"/>
+        <MakeDir Directories="$(ModsPath)MedievalHextech/"/>
+        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModsPath)MedievalHextech/"/>
+        <Copy SourceFiles="$(MSBuildProjectName).json" DestinationFolder="$(ModsPath)MedievalHextech/"/>
+        <Copy SourceFiles="$(TargetDir)$(TargetName).pdb" DestinationFolder="$(ModsPath)MedievalHextech/"/>
+        <Copy SourceFiles="$(PckOutputPath)" DestinationFolder="$(ModsPath)MedievalHextech/" Condition="Exists('$(PckOutputPath)')"/>
+    </Target>
+</Project>
