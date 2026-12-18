@@ -6,7 +6,7 @@ namespace MedievalHextech.Runes;
 /// Hextech 原版的初始卡升级符文有一套额外口径：
 ///  · 牌组里没有对应牌（或替代牌）时**不会出现在选择里**；
 ///  · 获得时不补牌（角色本来就有）。
-/// 我们的初始卡升级照此对齐：
+/// 本包仅沿用候选限制，获得后仍额外发一张基础牌：
 ///  · <see cref="MhtRuneAvailability"/> 用 <see cref="StarterDeckCardTypes"/> 做牌组校验；
 ///  · 「升级：？？」随机池排除这些符文，避免把别的角色的初始卡塞进牌组。
 /// </summary>

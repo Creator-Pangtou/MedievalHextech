@@ -9,7 +9,7 @@ namespace MedievalHextech.Characters.Scholar.Silver;
 /// <summary>
 /// 升级：幻象分身（白）。
 /// 幻象分身的守藏效果触发时，你获得 5 点格挡。
-/// 获得时：牌组里没有幻象分身则补 1 张。
+/// 获得时：向牌组加入 1 张对应牌。
 /// </summary>
 [MhtRune(MhtCharacter.Scholar, MhtRarity.Silver, "SURVIVAL", null, 3, "nowYouSeeMeRune")]
 public sealed class MhtUpgradePhantomDouble : MhtRuneBase
@@ -25,7 +25,7 @@ public sealed class MhtUpgradePhantomDouble : MhtRuneBase
 
     protected override async Task OnObtained()
     {
-        await MhtActions.EnsureCardInDeck<PhantomDouble>(Owner);
+        await MhtActions.AddCardToDeck<PhantomDouble>(Owner);
     }
 
     /// <summary>

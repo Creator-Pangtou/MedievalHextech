@@ -10,7 +10,7 @@ namespace MedievalHextech.Characters.Bard.Silver;
 /// <summary>
 /// 升级：安魂曲（白）。
 /// 安魂曲改为在本局游戏中提高阈值（战斗结束后不再重置）。
-/// 获得时：牌组里没有安魂曲则补 1 张。
+/// 获得时：向牌组加入 1 张对应牌。
 ///
 /// 实现要点：战斗中的安魂曲是牌组牌的**克隆**（`PopulateCombatState` → `CloneCard`），
 /// 阈值成长只发生在克隆上，而且卡牌 DynamicVars 不进存档。所以：
@@ -46,7 +46,7 @@ public sealed class MhtUpgradeElegy : MhtRuneBase
 
     protected override async Task OnObtained()
     {
-        await MhtActions.EnsureCardInDeck<Elegy>(Owner);
+        await MhtActions.AddCardToDeck<Elegy>(Owner);
 
         // 拿到符文时把牌组里的安魂曲阈值归位，累计成长从 0 开始。
         _thresholdBonus = 0;

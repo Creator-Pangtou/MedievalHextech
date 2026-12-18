@@ -9,7 +9,7 @@ namespace MedievalHextech.Characters.Scholar.Silver;
 /// <summary>
 /// 升级：魔法匕首（白）。
 /// 你的魔法匕首不再具有消耗，且获得固有。
-/// 获得时：牌组里没有魔法匕首则补 1 张。
+/// 获得时：向牌组加入 1 张对应牌。
 /// </summary>
 [MhtRune(MhtCharacter.Scholar, MhtRarity.Silver, "STACKING", null, 1, "sweepingBladeRune")]
 public sealed class MhtUpgradeMagicDagger : MhtRuneBase
@@ -21,7 +21,7 @@ public sealed class MhtUpgradeMagicDagger : MhtRuneBase
     ];
 
     protected override Task OnObtained() =>
-        MhtActions.EnsureCardInDeck<MagicDagger>(Owner);
+        MhtActions.AddCardToDeck<MagicDagger>(Owner);
 
     /// <summary>
     /// 战斗内词条修改（Hextech 升级符文的写法）：只在战斗中生效，

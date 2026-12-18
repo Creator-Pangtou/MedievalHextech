@@ -9,7 +9,7 @@ using MegaCrit.Sts2.Core.Rooms;
 namespace MedievalHextech.Runes;
 
 /// <summary>
-/// 「升级：XX形态」符文的公共骨架：获得时按惯例补 1 张，
+/// 「升级：XX形态」符文的公共骨架：获得时无条件加入 1 张对应牌，
 /// 每场战斗第一个回合把抽牌堆/手牌/弃牌堆里的所有目标形态牌移到出牌区并自动打出。
 ///
 /// 跑在 <see cref="MhtRuneBase.OnPlayerTurnStartLate"/>：抽牌和已有能力的回合开始钩子都跑完，
@@ -19,21 +19,14 @@ public abstract class MhtAutoPlayFormRune<TCard> : MhtRuneBase where TCard : Car
 {
     private bool _playedThisCombat;
 
-    /// <summary>获得时是否按「升级：XX」惯例补 1 张目标牌。</summary>
-    protected virtual bool AddCardOnObtain => true;
+    public override Type? SelectionFooterCardType => typeof(TCard);
 
     protected override IEnumerable<IHoverTip> BuildHoverTips() =>
     [
         HoverTipFactory.FromCard<TCard>()
     ];
 
-    protected override async Task OnObtained()
-    {
-        if (AddCardOnObtain)
-        {
-            await MhtActions.EnsureCardInDeck<TCard>(Owner);
-        }
-    }
+    protected override Task OnObtained() => MhtActions.AddCardToDeck<TCard>(Owner);
 
     protected override Task OnCombatStart()
     {

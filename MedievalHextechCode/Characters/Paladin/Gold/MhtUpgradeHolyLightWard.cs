@@ -11,7 +11,7 @@ namespace MedievalHextech.Characters.Paladin.Gold;
 /// <summary>
 /// 升级：圣光护体（金）。
 /// 你的圣光护体具有光环（复用主模组的 GenericAura 通用光环状态）。
-/// 获得时：牌组里没有圣光护体则补 1 张。
+/// 获得时：向牌组加入 1 张对应牌。
 /// </summary>
 [MhtRune(MhtCharacter.Paladin, MhtRarity.Gold, "SURVIVAL", null, 5, "divineInterventionRune")]
 public sealed class MhtUpgradeHolyLightWard : MhtRuneBase
@@ -25,7 +25,7 @@ public sealed class MhtUpgradeHolyLightWard : MhtRuneBase
 
     protected override async Task OnObtained()
     {
-        await MhtActions.EnsureCardInDeck<HolyLightWard>(Owner);
+        await MhtActions.AddCardToDeck<HolyLightWard>(Owner);
         Apply(Owner.Deck.Cards.OfType<HolyLightWard>());
 
         if (Owner.PlayerCombatState is { } playerCombat)

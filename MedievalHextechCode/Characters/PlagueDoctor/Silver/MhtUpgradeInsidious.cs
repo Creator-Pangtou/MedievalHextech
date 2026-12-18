@@ -11,11 +11,12 @@ namespace MedievalHextech.Characters.PlagueDoctor.Silver;
 /// <summary>
 /// 升级：阴狠（白）。
 /// 你的阴狠同时使敌人获得虚弱和缩小。
-/// 获得时：牌组里没有阴狠则补 1 张。
+/// 获得时：向牌组加入 1 张对应牌。
 /// </summary>
 [MhtRune(MhtCharacter.PlagueDoctor, MhtRarity.Silver, "POISON", null, 4, "corrosionRune")]
 public sealed class MhtUpgradeInsidious : MhtRuneBase, IMhtStarterUpgradeRune
 {
+    public override Type? SelectionFooterCardType => typeof(Insidious);
     public IReadOnlyList<Type> StarterDeckCardTypes => [typeof(Insidious)];
     protected override IEnumerable<IHoverTip> BuildHoverTips() =>
     [
@@ -26,7 +27,7 @@ public sealed class MhtUpgradeInsidious : MhtRuneBase, IMhtStarterUpgradeRune
 
     protected override async Task OnObtained()
     {
-        await MhtActions.EnsureCardInDeck<Insidious>(Owner);
+        await MhtActions.AddCardToDeck<Insidious>(Owner);
     }
 
     protected override async Task OnCardPlayed(

@@ -92,6 +92,7 @@ public static class MhtSpiceInterop
                 .Where(static type => !type.IsAbstract && typeof(SpiceModel).IsAssignableFrom(type))
                 .Select(static type => ModelDb.GetId(type))
                 .Distinct()
+                .OrderBy(static id => id.Entry, StringComparer.Ordinal)
                 .ToList();
             if (pool.Count == 0)
             {

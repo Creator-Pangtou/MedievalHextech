@@ -45,6 +45,7 @@ public sealed class MhtStoneFromOtherHills : MhtRuneBase
                 && card.Rarity is CardRarity.Common or CardRarity.Uncommon or CardRarity.Rare)
             .Where(card => CardUsability.IsNonBlack(card, Owner.Creature)
                 && CardUsability.IsUsableByThief(card, Owner))
+            .OrderBy(static card => card.Id.Entry, StringComparer.Ordinal)
             .ToList();
 
         if (pool.Count == 0)

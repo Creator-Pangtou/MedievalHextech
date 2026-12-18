@@ -10,7 +10,7 @@ namespace MedievalHextech.Characters.PlagueDoctor.Silver;
 /// <summary>
 /// 升级：混合毒药（白）。
 /// 你的混合毒药额外获得熟练效果：给予的减益层数 +1。
-/// 获得时：牌组里没有混合毒药则补 1 张。
+/// 获得时：向牌组加入 1 张对应牌。
 ///
 /// 熟练本身按 MasteryHelper.GetTriggerTicks 触发；符文在每次打出后
 /// 按同样次数给 DynamicVars["Amount"] 累加，后续打出的减益层数就多 +1/次。
@@ -27,7 +27,7 @@ public sealed class MhtUpgradeMixedVenom : MhtRuneBase
 
     protected override async Task OnObtained()
     {
-        await MhtActions.EnsureCardInDeck<MixedVenom>(Owner);
+        await MhtActions.AddCardToDeck<MixedVenom>(Owner);
     }
 
     protected override Task OnCardPlayed(PlayerChoiceContext choiceContext, CardPlay cardPlay)

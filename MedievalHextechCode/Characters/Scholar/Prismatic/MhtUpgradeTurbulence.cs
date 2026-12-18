@@ -11,7 +11,7 @@ namespace MedievalHextech.Characters.Scholar.Prismatic;
 /// <summary>
 /// 升级：乱流（棱彩）。
 /// 乱流对所有敌人造成伤害，并同时触发两种守藏效果。
-/// 获得时：牌组里没有乱流则补 1 张。
+/// 获得时：向牌组加入 1 张对应牌。
 ///
 /// 参考 Hextech「升级：契约终结」：卡牌自身行为用窄 Harmony 补丁，且只在持有本符文时生效。
 /// </summary>
@@ -26,7 +26,7 @@ public sealed class MhtUpgradeTurbulence : MhtRuneBase
 
     protected override async Task OnObtained()
     {
-        await MhtActions.EnsureCardInDeck<Turbulence>(Owner);
+        await MhtActions.AddCardToDeck<Turbulence>(Owner);
     }
 
     /// <summary>

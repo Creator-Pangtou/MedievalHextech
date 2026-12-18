@@ -19,7 +19,7 @@ public sealed class MhtAdvanceReward : MhtRuneBase
 
     protected override async Task OnObtained()
     {
-        await MhtActions.EnsureCardInDeck<Oracle>(Owner);
-        await MhtActions.EnsureCardInDeck<UndyingFaith>(Owner);
+        await MhtActions.AddCardToDeck<Oracle>(Owner);
+        await MhtActions.AddCardToDeck<UndyingFaith>(Owner);
     }
 }

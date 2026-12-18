@@ -43,6 +43,7 @@ public static class HextechBridge
             if (hextech != null && HextechReflection.TryBind(hextech))
             {
                 TryRegisterAllLocked("startup");
+                MhtForeignFormPatch.TryApply(hextech);
                 MhtHextechSelectionFooter.TryApply();
             }
             else
@@ -66,6 +67,7 @@ public static class HextechBridge
                 if (HextechReflection.TryBind(args.LoadedAssembly))
                 {
                     TryRegisterAllLocked("assembly-load");
+                    MhtForeignFormPatch.TryApply(args.LoadedAssembly);
                     MhtHextechSelectionFooter.TryApply();
                 }
             }

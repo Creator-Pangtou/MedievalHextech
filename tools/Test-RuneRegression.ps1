@@ -82,9 +82,42 @@ $v[1]=1
 $limit.Invoke($null,$v)
 if($v[1] -ne 1){throw 'guard leaked'}
 'Load guard reset passed'
+# Simulate the game's SpendEnergy(0) capture on a free X-cost card.
+$instanceFlags=[Reflection.BindingFlags]'NonPublic,Public,Instance'
+$staticFlags=[Reflection.BindingFlags]'NonPublic,Static'
+$combatType=$game.GetType('MegaCrit.Sts2.Core.Entities.Players.PlayerCombatState',$true)
+$combat=New-BlankModel $combatType
+$combatType.GetField('_energy',$instanceFlags).SetValue($combat,5)
+$playerType.GetField('<PlayerCombatState>k__BackingField',$instanceFlags).SetValue($player,$combat)
+$costField=$card.GetField('_energyCost',$instanceFlags)
+$cost=[Activator]::CreateInstance($costField.FieldType,[object[]]@($stone,0,$true))
+$costField.SetValue($stone,$cost)
+$capture=$thief.GetNestedType('CaptureFreeXPatch','NonPublic')
+foreach($free in $false,$true){
+    $field.Set($stone,$free)
+    $argsX=[object[]]@($stone,0,$null)
+    $capture.GetMethod('Prefix',$staticFlags).Invoke($null,$argsX)
+    $cost.CapturedXValue=0
+    $capture.GetMethod('Postfix',$staticFlags).Invoke($null,@($stone,$argsX[2]))
+    if($cost.CapturedXValue -ne $(if($free){5}else{0}) -or $combat.Energy -ne 5){throw 'free X capture mismatch'}
+}
+'Free X, normal X isolation and energy checks passed'
+$rng=$ext.GetType('MedievalHextech.Runes.MhtRng',$true).GetMethod('FallbackIndex',$staticFlags)
+$rolls=foreach($i in 0..15){$rng.Invoke($null,[object[]]@(17,'seed',1,4,[string[]]@("test","$i")))}
+if(($rolls | Sort-Object -Unique).Count -lt 2 -or ($rolls | Where-Object {$_ -lt 0 -or $_ -ge 17})){throw 'RNG fallback'}
+"Stable fallback $rolls"
 $baseRune=$ext.GetType('MedievalHextech.Runes.MhtRuneBase',$true)
 $all=@($ext.GetTypes()|Where-Object {!$_.IsAbstract -and $_.IsSubclassOf($baseRune)})
 "Rune count $($all.Count)"
+# Every card-granting upgrade must show the exact card in the selection footer.
+foreach($type in $all | Where-Object { $_.Name -like 'MhtUpgrade*' }){
+    $target=(New-BlankModel $type).SelectionFooterCardType
+    if($type.Name -in 'MhtUpgradeLuteNote','MhtUpgradeRandom'){
+        if($target){throw "Unexpected pickup card for $type"}
+    } elseif(!$target -or !$target.IsSubclassOf($card)){
+        throw "Missing pickup card for $type"
+    }
+}
 $patches=@($ext.GetTypes()|Where-Object {$_.CustomAttributes.AttributeType.Name -contains 'HarmonyPatch'})
 "Patch classes $($patches.Count)"
 foreach($lang in 'eng','zhs'){

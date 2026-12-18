@@ -47,7 +47,7 @@ public abstract class MhtRuneBase : CustomRelicModel
 
     /// <summary>
     /// Hextech 选择界面页脚「获得时，将1张X加入你的牌组」要显示的牌。
-    /// 只有会在 OnObtained 里补牌的升级类符文覆写；初始卡升级不显示（与 Hextech 一致）。
+    /// 只有会在 OnObtained 里补牌的升级类符文覆写。
     /// </summary>
     public virtual Type? SelectionFooterCardType => null;
 

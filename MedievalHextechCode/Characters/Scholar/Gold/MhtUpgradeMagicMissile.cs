@@ -12,7 +12,7 @@ namespace MedievalHextech.Characters.Scholar.Gold;
 /// <summary>
 /// 升级：魔弹术（金）。
 /// 你的魔弹术或魔爆术额外受到 3 点智慧加成；打出魔弹术或魔爆术会使你获得 1 点智慧。
-/// 获得时：牌组里两张都没有则补 1 张魔弹术。
+/// 获得时：向牌组加入 1 张对应牌魔弹术。
 ///
 /// 两张牌的智慧倍率都读 ScholarCard.WisdomOf，所以在那里加 +3；
 /// 魔爆术的费用也读同一入口，因此这 3 点智慧会顺带让它更便宜（卡面口径一致）。
@@ -20,6 +20,7 @@ namespace MedievalHextech.Characters.Scholar.Gold;
 [MhtRune(MhtCharacter.Scholar, MhtRarity.Gold, "OUTPUT", null, 9, "magicMissileRune")]
 public sealed class MhtUpgradeMagicMissile : MhtRuneBase, IMhtStarterUpgradeRune
 {
+    public override Type? SelectionFooterCardType => typeof(MagicMissile);
     public IReadOnlyList<Type> StarterDeckCardTypes =>
         [typeof(MagicMissile), typeof(MagicDetonation)];
     private const decimal ExtraWisdom = 3m;
@@ -30,14 +31,7 @@ public sealed class MhtUpgradeMagicMissile : MhtRuneBase, IMhtStarterUpgradeRune
         HoverTipFactory.FromCard<MagicDetonation>()
     ];
 
-    protected override async Task OnObtained()
-    {
-        if (!MhtActions.DeckContains<MagicMissile>(Owner)
-            && !MhtActions.DeckContains<MagicDetonation>(Owner))
-        {
-            await MhtActions.AddCardToDeck<MagicMissile>(Owner);
-        }
-    }
+    protected override Task OnObtained() => MhtActions.AddCardToDeck<MagicMissile>(Owner);
 
     protected override async Task OnCardPlayed(
         PlayerChoiceContext choiceContext, CardPlay cardPlay)

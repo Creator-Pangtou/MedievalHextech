@@ -13,7 +13,7 @@ namespace MedievalHextech.Characters.Scholar.Gold;
 /// <summary>
 /// 升级：博学（棱彩）。
 /// 博学可以直接打出；每有 1 张其他手牌，额外造成 5 点伤害。
-/// 获得时：牌组里没有博学则补 1 张。
+/// 获得时：向牌组加入 1 张对应牌。
 ///
 /// 参考 Hextech「升级：契约终结」：卡牌自身条件用窄 Harmony 补丁（只在持有本符文时放开），
 /// 额外伤害走 ModifyDamageAdditive。
@@ -34,7 +34,7 @@ public sealed class MhtUpgradeErudite : MhtRuneBase
 
     protected override async Task OnObtained()
     {
-        await MhtActions.EnsureCardInDeck<Erudite>(Owner);
+        await MhtActions.AddCardToDeck<Erudite>(Owner);
     }
 
     protected override decimal? OnModifyDamageAdditive(

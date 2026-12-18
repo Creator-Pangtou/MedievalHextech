@@ -8,7 +8,7 @@ namespace MedievalHextech.Runes;
 
 /// <summary>
 /// 本局种子稳定随机。优先反射 HextechRunesApi.StableIndex（两端一致、不消耗共享 RNG）；
-/// 取不到时返回 0 并记一次日志——绝不退回 System.Random / GD.Rand。
+/// 接口缺失时使用本局种子、楼层和调用参数生成跨进程稳定的索引。
 /// </summary>
 public static class MhtRng
 {
@@ -23,26 +23,46 @@ public static class MhtRng
 
         if (owner?.RunState is not RunState runState)
         {
-            return 0;
+            return FallbackIndex(count, "", 0, 0, salt);
         }
 
         var method = HextechReflection.StableIndexMethod;
-        if (method == null)
+        if (method != null)
         {
-            WarnOnce("HextechRunesApi.StableIndex is unavailable; stable random effects are disabled.");
-            return 0;
+            try
+            {
+                if (method.Invoke(null, [runState, count, salt]) is int index && index >= 0 && index < count)
+                {
+                    return index;
+                }
+            }
+            catch (Exception ex)
+            {
+                WarnOnce($"StableIndex failed; using deterministic fallback: {ex.Message}");
+            }
         }
 
-        try
+        WarnOnce("StableIndex unavailable; using deterministic fallback.");
+        return FallbackIndex(count, runState.Rng.StringSeed, runState.CurrentActIndex, runState.TotalFloor, salt);
+    }
+
+    private static int FallbackIndex(int count, string seed, int act, int floor, string?[] salt)
+    {
+        // 不使用 string.GetHashCode，避免不同进程产生不同结果。
+        uint hash = 2166136261u;
+        void Mix(uint value) => hash = unchecked((hash ^ value) * 16777619u);
+        void Add(string? part)
         {
-            object? result = method.Invoke(null, [runState, count, salt ?? Array.Empty<string?>()]);
-            return result is int index ? Math.Clamp(index, 0, count - 1) : 0;
+            Mix((uint)(part?.Length ?? 0));
+            foreach (char c in part ?? "") Mix(c);
         }
-        catch (Exception ex)
-        {
-            WarnOnce($"StableIndex failed: {ex.GetType().Name}: {ex.Message}");
-            return 0;
-        }
+
+        Add(seed);
+        Mix((uint)act);
+        Mix((uint)floor);
+        foreach (string? part in salt) Add(part);
+        hash ^= hash >> 16;
+        return (int)(hash % (uint)count);
     }
 
     public static Creature? StableEnemy(Player? owner, params string?[] salt)

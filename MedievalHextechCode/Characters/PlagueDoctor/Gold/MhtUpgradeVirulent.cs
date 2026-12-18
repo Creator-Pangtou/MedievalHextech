@@ -15,11 +15,12 @@ namespace MedievalHextech.Characters.PlagueDoctor.Gold;
 /// <summary>
 /// 升级：猛毒（金）。
 /// 打出猛毒或狂毒时，立即触发所有敌人的中毒、疫病、灾厄一次。
-/// 获得时：牌组里没有猛毒则补 1 张。
+/// 获得时：向牌组加入 1 张对应牌。
 /// </summary>
 [MhtRune(MhtCharacter.PlagueDoctor, MhtRarity.Gold, "POISON", null, 9, "snakebiteUpgradeRune")]
 public sealed class MhtUpgradeVirulent : MhtRuneBase, IMhtStarterUpgradeRune
 {
+    public override Type? SelectionFooterCardType => typeof(Virulent);
     public IReadOnlyList<Type> StarterDeckCardTypes => [typeof(Virulent), typeof(FrenzyVenom)];
     protected override IEnumerable<IHoverTip> BuildHoverTips() =>
     [
@@ -27,14 +28,7 @@ public sealed class MhtUpgradeVirulent : MhtRuneBase, IMhtStarterUpgradeRune
         HoverTipFactory.FromCard<FrenzyVenom>()
     ];
 
-    protected override async Task OnObtained()
-    {
-        // 猛毒/狂毒都算「对应的牌」；两种都没有才补 1 张猛毒。
-        if (!MhtActions.DeckContains<Virulent>(Owner) && !MhtActions.DeckContains<FrenzyVenom>(Owner))
-        {
-            await MhtActions.AddCardToDeck<Virulent>(Owner);
-        }
-    }
+    protected override Task OnObtained() => MhtActions.AddCardToDeck<Virulent>(Owner);
 
     protected override async Task OnCardPlayed(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

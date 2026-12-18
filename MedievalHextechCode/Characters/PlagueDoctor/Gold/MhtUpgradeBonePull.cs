@@ -1,7 +1,6 @@
 using MedievalHextech.Runes;
-using MegaCrit.Sts2.Core.Commands;
-using MegaCrit.Sts2.Core.Entities.Cards;
-using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Models.Powers;
 using StS2Mod.StS2ModCode.Cards;
@@ -11,9 +10,9 @@ namespace MedievalHextech.Characters.PlagueDoctor.Gold;
 /// <summary>
 /// 升级：抽骨（金）。
 /// 抽骨不再给予敌人激怒。
-/// 获得时：牌组里没有抽骨则补 1 张。
+/// 获得时：向牌组加入 1 张对应牌。
 ///
-/// 抽骨结算后把目标身上的激怒净减 1 层，等价于“本次没有给激怒”。
+/// 在施加阶段阻止本次激怒，不扣除敌人已有的层数。
 /// </summary>
 [MhtRune(MhtCharacter.PlagueDoctor, MhtRarity.Gold, "SURVIVAL", null, 15, "immortalBoneRune")]
 public sealed class MhtUpgradeBonePull : MhtRuneBase
@@ -27,22 +26,15 @@ public sealed class MhtUpgradeBonePull : MhtRuneBase
 
     protected override async Task OnObtained()
     {
-        await MhtActions.EnsureCardInDeck<BonePull>(Owner);
+        await MhtActions.AddCardToDeck<BonePull>(Owner);
     }
 
-    protected override async Task OnCardPlayed(
-        PlayerChoiceContext choiceContext, CardPlay cardPlay)
+    public override decimal ModifyPowerAmountGivenMultiplicative(
+        PowerModel power, Creature giver, decimal amount, Creature? target, CardModel? cardSource)
     {
-        if (cardPlay.Card is not BonePull)
-        {
-            return;
-        }
-
-        if (cardPlay.Target?.GetPower<EnragePower>() is not { } enrage)
-        {
-            return;
-        }
-
-        await PowerCmd.Decrement(enrage);
+        return !IsCanonical && Owner != null && giver == Owner.Creature
+            && power is EnragePower && amount > 0m
+            && cardSource is BonePull && cardSource.Owner == Owner
+            ? 0m : 1m;
     }
 }

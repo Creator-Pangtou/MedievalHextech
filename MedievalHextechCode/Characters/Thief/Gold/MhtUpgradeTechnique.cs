@@ -16,7 +16,7 @@ namespace MedievalHextech.Characters.Thief.Gold;
 /// <summary>
 /// 升级：手法（金）。
 /// 你的手法改为将手牌变化为随机*非黑色*的先古卡牌（随机池与千面一致）。
-/// 获得时：牌组里没有手法则补 1 张。
+/// 获得时：向牌组加入 1 张对应牌。
 ///
 /// 手法是 sealed、替换池写死在 OnPlay 里；用 prefix 替换成同一套流程，只换候选池。
 /// </summary>
@@ -31,7 +31,7 @@ public sealed class MhtUpgradeTechnique : MhtRuneBase
 
     protected override async Task OnObtained()
     {
-        await MhtActions.EnsureCardInDeck<Technique>(Owner);
+        await MhtActions.AddCardToDeck<Technique>(Owner);
     }
 
     [HarmonyPatch(typeof(Technique), "OnPlay")]

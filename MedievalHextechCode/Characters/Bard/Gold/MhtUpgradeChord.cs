@@ -12,11 +12,12 @@ namespace MedievalHextech.Characters.Bard.Gold;
 /// <summary>
 /// 升级：和弦（金）。
 /// 你的和弦或琶音获得格挡时，你获得等量层数的活力。
-/// 获得时：牌组里两张都没有则补 1 张和弦。
+/// 获得时：向牌组加入 1 张对应牌和弦。
 /// </summary>
 [MhtRune(MhtCharacter.Bard, MhtRarity.Gold, "MELODY", null, 5, "violentChordUpgradeRune")]
 public sealed class MhtUpgradeChord : MhtRuneBase, IMhtStarterUpgradeRune
 {
+    public override Type? SelectionFooterCardType => typeof(Chord);
     public IReadOnlyList<Type> StarterDeckCardTypes => [typeof(Chord), typeof(Arpeggio)];
     protected override IEnumerable<IHoverTip> BuildHoverTips() =>
     [
@@ -25,13 +26,7 @@ public sealed class MhtUpgradeChord : MhtRuneBase, IMhtStarterUpgradeRune
         HoverTipFactory.FromPower<VigorPower>()
     ];
 
-    protected override async Task OnObtained()
-    {
-        if (!MhtActions.DeckContains<Chord>(Owner) && !MhtActions.DeckContains<Arpeggio>(Owner))
-        {
-            await MhtActions.AddCardToDeck<Chord>(Owner);
-        }
-    }
+    protected override Task OnObtained() => MhtActions.AddCardToDeck<Chord>(Owner);
 
     protected override async Task OnBlockGained(
         Creature creature, decimal amount, ValueProp props, CardModel? cardSource)

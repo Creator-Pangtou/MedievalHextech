@@ -45,6 +45,29 @@ public sealed class MhtPhantomThief : MhtRuneBase
         }
     }
 
+    // SpendEnergy 在首次 await 前把实际支付额写入 CapturedXValue。
+    // 只修正怪盗牌的手动支付路径，自动打出、复制牌各自的 X 捕获保持原样。
+    [HarmonyPatch(typeof(CardModel), "SpendEnergy")]
+    internal static class CaptureFreeXPatch
+    {
+        [HarmonyPrefix]
+        private static void Prefix(CardModel __instance, int amount, out int? __state)
+        {
+            __state = amount == 0 && !__instance.IsCanonical && __instance.EnergyCost.CostsX && Free[__instance]
+                ? __instance.Owner?.PlayerCombatState?.Energy
+                : null;
+        }
+
+        [HarmonyPostfix]
+        private static void Postfix(CardModel __instance, int? __state)
+        {
+            if (__state is int energy)
+            {
+                __instance.EnergyCost.CapturedXValue = energy;
+            }
+        }
+    }
+
     protected override async Task OnObtained()
     {
         List<CardModel> stolen = CrossPoolInjection.Extras(

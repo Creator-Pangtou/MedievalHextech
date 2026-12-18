@@ -14,7 +14,7 @@ namespace MedievalHextech.Characters.Scholar.Silver;
 /// <summary>
 /// 升级：魔法石（白）。
 /// 你的魔法石可以被升级任意次；每次升级使打出时获得的智慧和守藏给予的虚弱层数都 +1。
-/// 获得时：牌组里没有魔法石则补 1 张，并升级现有的魔法石。
+/// 获得时：向牌组加入 1 张对应牌，并升级现有的魔法石。
 ///
 /// 主模组里 MagicStone 是 sealed、守藏层数写死 1，这里用窄补丁叠加：
 ///  · MaxUpgradeLevel：持符文时放开到 999；
@@ -24,6 +24,7 @@ namespace MedievalHextech.Characters.Scholar.Silver;
 [MhtRune(MhtCharacter.Scholar, MhtRarity.Silver, "STACKING", null, 5, "hiddenGemUpgradeRune")]
 public sealed class MhtUpgradeMagicStone : MhtRuneBase, IMhtStarterUpgradeRune
 {
+    public override Type? SelectionFooterCardType => typeof(MagicStone);
     public IReadOnlyList<Type> StarterDeckCardTypes => [typeof(MagicStone)];
     private const int UpgradeCap = 999;
 
@@ -52,7 +53,7 @@ public sealed class MhtUpgradeMagicStone : MhtRuneBase, IMhtStarterUpgradeRune
 
     protected override async Task OnObtained()
     {
-        await MhtActions.EnsureCardInDeck<MagicStone>(Owner);
+        await MhtActions.AddCardToDeck<MagicStone>(Owner);
 
         foreach (MagicStone card in Owner.Deck.Cards.OfType<MagicStone>())
         {

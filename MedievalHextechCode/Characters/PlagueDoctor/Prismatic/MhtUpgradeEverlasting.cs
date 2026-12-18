@@ -11,7 +11,7 @@ namespace MedievalHextech.Characters.PlagueDoctor.Prismatic;
 /// <summary>
 /// 升级：长此以往（棱彩）。
 /// 你的长此以往的耗能变为 0；每回合开始时，将你的长此以往放入手牌，无论它们在哪。
-/// 获得时：牌组里没有长此以往则补 1 张。
+/// 获得时：向牌组加入 1 张对应牌。
 /// </summary>
 [MhtRune(MhtCharacter.PlagueDoctor, MhtRarity.Prismatic, "STACKING", null, 21, "solidTimeRune")]
 public sealed class MhtUpgradeEverlasting : MhtRuneBase
@@ -24,7 +24,7 @@ public sealed class MhtUpgradeEverlasting : MhtRuneBase
 
     protected override async Task OnObtained()
     {
-        await MhtActions.EnsureCardInDeck<Everlasting>(Owner);
+        await MhtActions.AddCardToDeck<Everlasting>(Owner);
     }
 
     protected override bool OnModifyEnergyCostInCombat(

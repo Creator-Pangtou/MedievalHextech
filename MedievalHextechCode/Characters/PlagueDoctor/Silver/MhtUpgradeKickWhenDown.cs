@@ -15,7 +15,7 @@ namespace MedievalHextech.Characters.PlagueDoctor.Silver;
 /// <summary>
 /// 升级：趁人之危（白）。
 /// 你的趁人之危获得的能量不再具有上限。
-/// 获得时：牌组里没有趁人之危则补 1 张。
+/// 获得时：向牌组加入 1 张对应牌。
 ///
 /// 卡牌本身两处 Math.Min(...,5)：卡面预览的 EnergyFromTarget 用 postfix 覆盖，
 /// 实战在 OnCardPlayed 里补发超出 5 的部分。
@@ -33,7 +33,7 @@ public sealed class MhtUpgradeKickWhenDown : MhtRuneBase
 
     protected override async Task OnObtained()
     {
-        await MhtActions.EnsureCardInDeck<KickWhenDown>(Owner);
+        await MhtActions.AddCardToDeck<KickWhenDown>(Owner);
     }
 
     protected override async Task OnCardPlayed(

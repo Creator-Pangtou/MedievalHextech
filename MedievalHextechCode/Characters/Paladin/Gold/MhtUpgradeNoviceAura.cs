@@ -16,7 +16,7 @@ namespace MedievalHextech.Characters.Paladin.Gold;
 /// <summary>
 /// 升级：初阶光环（金）。
 /// 你的初阶光环或高阶光环的持续时间变为 99 回合，且同时触发两种光环效果。
-/// 获得时：牌组里两种光环都没有则补 1 张初阶光环。
+/// 获得时：向牌组加入 1 张对应牌初阶光环。
 ///
 /// 两张光环牌都是 sealed，二选一逻辑写死在 TriggerAura；用 prefix 替换成「双效」版本：
 ///  · 首次打出（卡还在 Play 堆）时把 RemainingTurns 反射写成 99；
@@ -27,6 +27,7 @@ namespace MedievalHextech.Characters.Paladin.Gold;
 [MhtRune(MhtCharacter.Paladin, MhtRarity.Gold, "SURVIVAL", null, 10, "renewalRune")]
 public sealed class MhtUpgradeNoviceAura : MhtRuneBase, IMhtStarterUpgradeRune
 {
+    public override Type? SelectionFooterCardType => typeof(Retribution);
     public IReadOnlyList<Type> StarterDeckCardTypes => [typeof(Retribution), typeof(AdvancedAura)];
     private static readonly PropertyInfo RemainingTurnsProperty =
         typeof(PaladinAuraCard).GetProperty(
@@ -47,13 +48,7 @@ public sealed class MhtUpgradeNoviceAura : MhtRuneBase, IMhtStarterUpgradeRune
         HoverTipFactory.FromKeyword(PaladinKeywords.Aura)
     ];
 
-    protected override async Task OnObtained()
-    {
-        if (!Owner.Deck.Cards.Any(static card => card is Retribution or AdvancedAura))
-        {
-            await MhtActions.AddCardToDeck<Retribution>(Owner);
-        }
-    }
+    protected override Task OnObtained() => MhtActions.AddCardToDeck<Retribution>(Owner);
 
     /// <summary>首次打出时把持续时间改成 99；回合开始的持续触发不再重置。</summary>
     private static void ExtendIfFresh(PaladinAuraCard aura)

@@ -86,24 +86,7 @@ public static class MhtActions
 
     // ---------------------------------------------------------------- 牌组
 
-    public static bool DeckContains<T>(Player owner) where T : CardModel =>
-        owner.Deck.Cards.Any(static card => card is T);
-
-    /// <summary>
-    /// 「升级：XX」符文获得时的补牌：牌组里没有对应牌才加 1 张。返回是否真的加了。
-    /// </summary>
-    public static async Task<bool> EnsureCardInDeck<T>(Player owner) where T : CardModel
-    {
-        if (DeckContains<T>(owner))
-        {
-            return false;
-        }
-
-        await AddCardToDeck<T>(owner);
-        return true;
-    }
-
-    /// <summary>无条件加 1 张到牌组（用于「大法师」这类设计）。</summary>
+    /// <summary>无条件加 1 张到牌组（升级类符文及「大法师」等）。</summary>
     public static async Task AddCardToDeck<T>(Player owner) where T : CardModel
     {
         CardModel card = owner.RunState.CreateCard<T>(owner);

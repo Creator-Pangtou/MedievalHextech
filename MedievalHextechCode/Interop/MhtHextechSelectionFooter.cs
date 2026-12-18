@@ -18,7 +18,7 @@ namespace MedievalHextech.Interop;
 ///  · <c>PresenterOptionFooter</c>：手柄/呈现层读取页脚时返回同一段文字。
 ///
 /// 哪些符文显示页脚由 <see cref="MhtRuneBase.SelectionFooterCardType"/> 决定；
-/// 初始卡升级返回 null（与 Hextech 原版口径一致）。补丁只在本程序集符文上生效。
+/// 补丁只在本程序集符文上生效。
 /// </summary>
 internal static class MhtHextechSelectionFooter
 {

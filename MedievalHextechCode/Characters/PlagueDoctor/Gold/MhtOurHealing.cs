@@ -15,7 +15,9 @@ namespace MedievalHextech.Characters.PlagueDoctor.Gold;
 [MhtRune(MhtCharacter.PlagueDoctor, MhtRarity.Gold, "SURVIVAL", null, 12, "ourHealingRune")]
 public sealed class MhtOurHealing : MhtRuneBase
 {
-    private bool _healing;
+    // 同一条治疗调用链中，所有持有者都忽略由本符文复制的治疗。
+    // 每个原始治疗仍会分别通知所有持有者，互不阻塞。
+    private static readonly AsyncLocal<bool> Echoing = new();
 
     protected override IEnumerable<DynamicVar> BuildVars() =>
     [
@@ -47,12 +49,12 @@ public sealed class MhtOurHealing : MhtRuneBase
 
     protected override async Task OnCurrentHpChanged(Creature creature, decimal delta)
     {
-        if (delta <= 0m || creature == Owner.Creature || _healing)
+        if (delta <= 0m || creature == Owner.Creature || Echoing.Value)
         {
             return;
         }
 
-        _healing = true;
+        Echoing.Value = true;
         try
         {
             await CreatureCmd.Heal(Owner.Creature, delta);
@@ -63,7 +65,7 @@ public sealed class MhtOurHealing : MhtRuneBase
         }
         finally
         {
-            _healing = false;
+            Echoing.Value = false;
         }
     }
 }

@@ -9,7 +9,7 @@ namespace MedievalHextech.Characters.Thief.Gold;
 /// <summary>
 /// 升级：豪赌（金）。
 /// 你的豪赌失去消耗，且在打出后回到手牌。
-/// 获得时：牌组里没有豪赌则补 1 张。
+/// 获得时：向牌组加入 1 张对应牌。
 /// </summary>
 [MhtRune(MhtCharacter.Thief, MhtRarity.Gold, "TRICK", null, 7, "jackpotUpgradeRune")]
 public sealed class MhtUpgradeAllIn : MhtRuneBase
@@ -21,7 +21,7 @@ public sealed class MhtUpgradeAllIn : MhtRuneBase
     ];
 
     protected override Task OnObtained() =>
-        MhtActions.EnsureCardInDeck<AllIn>(Owner);
+        MhtActions.AddCardToDeck<AllIn>(Owner);
 
     /// <summary>
     /// 战斗内词条修改（Hextech 升级符文的写法）：只在战斗中生效，

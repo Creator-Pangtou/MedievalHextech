@@ -152,7 +152,7 @@ public static class MhtCompat
     }
 
     /// <summary>战斗奖励里的随机锻造器（Hextech 内部 helper，反射；优先按 65/25/10 权重）。</summary>
-    public static void AddRandomForgeReward(Player player, MegaCrit.Sts2.Core.Rooms.CombatRoom room)
+    public static void AddRandomForgeReward(Player player, MegaCrit.Sts2.Core.Rooms.CombatRoom room, int ordinal)
     {
         Type? helper = Interop.HextechReflection.HextechAssembly?
             .GetType("HextechRunes.HextechForgeGrantHelper", false);
@@ -175,8 +175,11 @@ public static class MhtCompat
                 modifiers: null);
             if (weighted != null)
             {
-                weighted.Invoke(null,
-                    [player, room, "upgrade-heritage-random-forge-reward", 65, 25, 10]);
+                if (weighted.Invoke(null,
+                    [player, room, $"upgrade-heritage-random-forge-reward-{ordinal}", 65, 25, 10]) is false)
+                {
+                    MhtLog.Warn($"Heritage forge reward {ordinal} unavailable.");
+                }
                 return;
             }
 

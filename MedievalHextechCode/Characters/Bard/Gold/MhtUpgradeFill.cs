@@ -18,7 +18,7 @@ namespace MedievalHextech.Characters.Bard.Gold;
 /// <summary>
 /// 升级：加花（金）。
 /// 你的加花可以消耗任意张手牌，并将乐曲牌加入抽牌堆而不是弃牌堆。
-/// 获得时：牌组里没有加花则补 1 张。
+/// 获得时：向牌组加入 1 张对应牌。
 ///
 /// 主模组把「至多 3 张 / 进弃牌堆」写死在 OnPlay 里，这里用 prefix 替换成符文版。
 /// </summary>
@@ -34,7 +34,7 @@ public sealed class MhtUpgradeFill : MhtRuneBase
 
     protected override async Task OnObtained()
     {
-        await MhtActions.EnsureCardInDeck<Fill>(Owner);
+        await MhtActions.AddCardToDeck<Fill>(Owner);
     }
 
     [HarmonyPatch(typeof(Fill), "OnPlay")]

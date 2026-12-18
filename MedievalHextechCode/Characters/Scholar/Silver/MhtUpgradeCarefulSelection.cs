@@ -25,7 +25,7 @@ public sealed class MhtUpgradeCarefulSelection : MhtRuneBase
     ];
 
     protected override Task OnObtained() =>
-        MhtActions.EnsureCardInDeck<CarefulSelection>(Owner);
+        MhtActions.AddCardToDeck<CarefulSelection>(Owner);
 
     /// <summary>
     /// 持有符文时去掉消耗关键词。

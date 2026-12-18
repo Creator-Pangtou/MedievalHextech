@@ -10,7 +10,7 @@ namespace MedievalHextech.Characters.Thief.Gold;
 /// <summary>
 /// 升级：随机应变（金）。
 /// 选择随机应变或千面的变化时，打出未选择的两张牌的复制；复制不会加入弃牌堆（同本体历史课）。
-/// 获得时：牌组里两种都没有则补 1 张随机应变。
+/// 获得时：向牌组加入 1 张对应牌随机应变。
 ///
 /// 不重写卡牌的候选/选择逻辑：在 BeforeHandDraw 外套一层观察器，
 /// 捕获本次三选一的候选与结果，等原方法 Transform 完之后把其余候选的 dupe 自动打出。
@@ -18,6 +18,7 @@ namespace MedievalHextech.Characters.Thief.Gold;
 [MhtRune(MhtCharacter.Thief, MhtRarity.Gold, "TRICK", null, 4, "manipulateRealityRune")]
 public sealed class MhtUpgradeWingIt : MhtRuneBase, IMhtStarterUpgradeRune
 {
+    public override Type? SelectionFooterCardType => typeof(WingIt);
     public IReadOnlyList<Type> StarterDeckCardTypes => [typeof(WingIt), typeof(ThousandFaces)];
     protected override IEnumerable<IHoverTip> BuildHoverTips() =>
     [
@@ -25,13 +26,7 @@ public sealed class MhtUpgradeWingIt : MhtRuneBase, IMhtStarterUpgradeRune
         HoverTipFactory.FromCard<ThousandFaces>()
     ];
 
-    protected override async Task OnObtained()
-    {
-        if (!Owner.Deck.Cards.Any(static card => card is WingIt or ThousandFaces))
-        {
-            await MhtActions.AddCardToDeck<WingIt>(Owner);
-        }
-    }
+    protected override Task OnObtained() => MhtActions.AddCardToDeck<WingIt>(Owner);
 
     [HarmonyPatch(typeof(WingIt), nameof(WingIt.BeforeHandDraw))]
     internal static class WingItPatch

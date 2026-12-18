@@ -14,7 +14,7 @@ namespace MedievalHextech.Characters.Bard.Silver;
 /// <summary>
 /// 升级：尾音（白）。
 /// 你的尾音的落幕还会使你获得敏捷；尾音始终可以触发落幕效果。
-/// 获得时：牌组里没有尾音则补 1 张。
+/// 获得时：向牌组加入 1 张对应牌。
 ///
 /// 在 BardCard.TriggerMelody（async）上做 prefix 强制 triggered + postfix 补敏捷：
 /// 同时覆盖正常打出、滑弦强制触发与合奏形态多 tick 的情况。
@@ -22,6 +22,7 @@ namespace MedievalHextech.Characters.Bard.Silver;
 [MhtRune(MhtCharacter.Bard, MhtRarity.Silver, "MELODY", null, 1, "curtainCallRune")]
 public sealed class MhtUpgradeFinalNote : MhtRuneBase, IMhtStarterUpgradeRune
 {
+    public override Type? SelectionFooterCardType => typeof(FinalNote);
     public IReadOnlyList<Type> StarterDeckCardTypes => [typeof(FinalNote)];
     protected override IEnumerable<IHoverTip> BuildHoverTips() =>
     [
@@ -31,7 +32,7 @@ public sealed class MhtUpgradeFinalNote : MhtRuneBase, IMhtStarterUpgradeRune
 
     protected override async Task OnObtained()
     {
-        await MhtActions.EnsureCardInDeck<FinalNote>(Owner);
+        await MhtActions.AddCardToDeck<FinalNote>(Owner);
     }
 
     [HarmonyPatch(typeof(BardCard), "TriggerMelody")]

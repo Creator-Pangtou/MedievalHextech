@@ -26,8 +26,8 @@ public sealed class MhtGuanyuSong : MhtRuneBase
 
     protected override async Task OnObtained()
     {
-        await MhtActions.EnsureCardInDeck<Conductor>(Owner);
-        await MhtActions.EnsureCardInDeck<Surge>(Owner);
+        await MhtActions.AddCardToDeck<Conductor>(Owner);
+        await MhtActions.AddCardToDeck<Surge>(Owner);
     }
 
     protected override async Task OnPlayerTurnStart(

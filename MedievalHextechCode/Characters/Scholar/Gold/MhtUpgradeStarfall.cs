@@ -12,7 +12,7 @@ namespace MedievalHextech.Characters.Scholar.Gold;
 /// <summary>
 /// 升级：陨星术（金）。
 /// 你的陨星术会立即结算后续回合的所有伤害。
-/// 获得时：牌组里没有陨星术则补 1 张。
+/// 获得时：向牌组加入 1 张对应牌。
 ///
 /// 陨星术的后续伤害存在 StarfallPower 里（Amount = 剩余回合数，伤害单独存在
 /// DynamicVars.Damage）。OnPlay 是 async，postfix 替换返回的 Task，
@@ -29,7 +29,7 @@ public sealed class MhtUpgradeStarfall : MhtRuneBase
 
     protected override async Task OnObtained()
     {
-        await MhtActions.EnsureCardInDeck<Starfall>(Owner);
+        await MhtActions.AddCardToDeck<Starfall>(Owner);
     }
 
     /// <summary>你的陨星术耗能 -2。</summary>

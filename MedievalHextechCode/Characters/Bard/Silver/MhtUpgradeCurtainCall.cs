@@ -11,7 +11,7 @@ namespace MedievalHextech.Characters.Bard.Silver;
 /// <summary>
 /// 升级：完美谢幕（白）。
 /// 你的完美谢幕获得保留，且耗能不再固定为 4。
-/// 获得时：牌组里没有完美谢幕则补 1 张。
+/// 获得时：向牌组加入 1 张对应牌。
 /// </summary>
 [MhtRune(MhtCharacter.Bard, MhtRarity.Silver, "MELODY", null, 2, "unbrokenSongRune")]
 public sealed class MhtUpgradeCurtainCall : MhtRuneBase
@@ -25,7 +25,7 @@ public sealed class MhtUpgradeCurtainCall : MhtRuneBase
 
     protected override async Task OnObtained()
     {
-        await MhtActions.EnsureCardInDeck<CurtainCall>(Owner);
+        await MhtActions.AddCardToDeck<CurtainCall>(Owner);
         foreach (CurtainCall card in Owner.Deck.Cards.OfType<CurtainCall>())
         {
             CardCmd.ApplyKeyword(card, CardKeyword.Retain);

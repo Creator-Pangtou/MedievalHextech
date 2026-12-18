@@ -14,7 +14,7 @@ namespace MedievalHextech.Characters.Thief.Gold;
 /// <summary>
 /// 升级：九面骰（棱彩）。
 /// 你的九面骰打出后，使其自动打出所需的出牌数减少 1（可一直减到 0）。
-/// 获得时：牌组里没有九面骰则补 1 张。
+/// 获得时：向牌组加入 1 张对应牌。
 ///
 /// 主模组用私有 `_playsSinceRoll` + 常量 9 判定，且掷出后计数归零；
 /// 直接在计数上加偏移会随归零丢失。这里用符文自己的 per-card 状态
@@ -42,7 +42,7 @@ public sealed class MhtUpgradeNineSidedDie : MhtRuneBase
 
     protected override async Task OnObtained()
     {
-        await MhtActions.EnsureCardInDeck<NineSidedDie>(Owner);
+        await MhtActions.AddCardToDeck<NineSidedDie>(Owner);
     }
 
     protected override Task OnCardPlayed(PlayerChoiceContext choiceContext, CardPlay cardPlay)

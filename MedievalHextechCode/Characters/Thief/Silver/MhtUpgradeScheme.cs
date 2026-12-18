@@ -15,11 +15,12 @@ namespace MedievalHextech.Characters.Thief.Silver;
 /// <summary>
 /// 升级：谋划（白）。
 /// 打出谋划后，本回合你的预谋值不会再减少。
-/// 获得时：牌组里没有谋划则补 1 张。
+/// 获得时：向牌组加入 1 张对应牌。
 /// </summary>
 [MhtRune(MhtCharacter.Thief, MhtRarity.Silver, "TRICK", null, 1, "escapePlanRune")]
 public sealed class MhtUpgradeScheme : MhtRuneBase, IMhtStarterUpgradeRune
 {
+    public override Type? SelectionFooterCardType => typeof(Scheme);
     public IReadOnlyList<Type> StarterDeckCardTypes => [typeof(Scheme)];
     private bool _noDecayThisTurn;
 
@@ -31,7 +32,7 @@ public sealed class MhtUpgradeScheme : MhtRuneBase, IMhtStarterUpgradeRune
 
     protected override async Task OnObtained()
     {
-        await MhtActions.EnsureCardInDeck<Scheme>(Owner);
+        await MhtActions.AddCardToDeck<Scheme>(Owner);
     }
 
     protected override Task OnCombatStart()
