@@ -2,7 +2,7 @@
 
 为中古尖塔的五位角色添加专属海克斯符文。[Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3854671530)
 
-当前源码包含卢登的回声与新版学者智慧系统的集成。运行时需要中古尖塔、BaseLib 和海克斯大乱斗。
+当前版本为 v0.3.3，详见[更新日志](CHANGELOG.md)。当前源码包含卢登的回声与新版学者智慧系统的集成。运行时需要中古尖塔、BaseLib 和海克斯大乱斗。
 
 ## 编译
 

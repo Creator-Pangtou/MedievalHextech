@@ -53,7 +53,7 @@ public sealed class MhtUpgradeTurbulence : MhtRuneBase
     }
 
     /// <summary>
-    /// 守藏：原版 50/50 在“伤害 +4”和“次数 +1”里选一个；持有本符文时把另一个也补上。
+    /// 守藏：原版 50/50 在“增加伤害”和“次数 +1”里选一个；持有本符文时把另一个也补上。
     /// 用 prefix 记住旧值、postfix 比较哪一项没变，避免猜原版这次选了哪个。
     /// </summary>
     [HarmonyPatch(typeof(Turbulence), "OnHoardRetainedAsync")]
@@ -79,8 +79,12 @@ public sealed class MhtUpgradeTurbulence : MhtRuneBase
 
             if (DamageBonus(__instance) == __state.Damage)
             {
-                DamageBonus(__instance) += 4;
-                __instance.DynamicVars.Damage.BaseValue += 4m;
+                // 旧版主模组没有成长变量，沿用其原始数值。
+                int growth = __instance.DynamicVars.ContainsKey("HoardGrowth")
+                    ? (int)__instance.DynamicVars["HoardGrowth"].BaseValue
+                    : 4;
+                DamageBonus(__instance) += growth;
+                __instance.DynamicVars.Damage.BaseValue += growth;
             }
 
             if (HitBonus(__instance) == __state.Hit)

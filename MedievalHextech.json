@@ -3,7 +3,7 @@
   "name": "Medieval Spire: Hextech Runes / 中古尖塔：海克斯符文",
   "author": "中古尖塔",
   "description": "Adds character-exclusive Hextech runes for the five Medieval Spire characters. Requires ARAM: Mayhem. / 为中古尖塔五个角色加入专属海克斯符文；需要海克斯大乱斗本体。",
-  "version": "v0.3.2",
+  "version": "v0.3.3",
   "min_game_version": "0.111.0",
   "has_pck": true,
   "has_dll": true,
