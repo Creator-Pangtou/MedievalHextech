@@ -46,10 +46,10 @@ public sealed class MhtBelieveInLight : MhtRuneBase
             new ThrowingPlayerChoiceContext(), Owner.Creature, 1m, Owner.Creature, null, silent: true);
     }
 
-    protected override async Task OnPlayerTurnStart(
+    protected override async Task OnPlayerTurnStartLate(
         PlayerChoiceContext choiceContext, MegaCrit.Sts2.Core.Entities.Players.Player player)
     {
-        if (_playedThisCombat || Owner.PlayerCombatState is not { } playerCombat)
+        if (_playedThisCombat || Owner.Creature.IsDead || Owner.PlayerCombatState is not { } playerCombat)
         {
             return;
         }
@@ -68,15 +68,6 @@ public sealed class MhtBelieveInLight : MhtRuneBase
 
         Flash();
 
-        foreach (CardModel card in auras)
-        {
-            CardPileAddResult result = await CardPileCmd.Add(card, PileType.Play);
-            if (!result.success || card.Pile?.Type != PileType.Play)
-            {
-                continue;
-            }
-
-            await CardCmd.AutoPlay(choiceContext, card, null);
-        }
+        await MhtActions.PlayOpeningCards(choiceContext, player, auras);
     }
 }

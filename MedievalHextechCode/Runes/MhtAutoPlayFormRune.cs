@@ -1,4 +1,3 @@
-using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -68,15 +67,6 @@ public abstract class MhtAutoPlayFormRune<TCard> : MhtRuneBase where TCard : Car
         _playedThisCombat = true;
         Flash();
 
-        foreach (CardModel card in forms)
-        {
-            CardPileAddResult result = await CardPileCmd.Add(card, PileType.Play);
-            if (!result.success || card.Pile?.Type != PileType.Play)
-            {
-                continue;
-            }
-
-            await CardCmd.AutoPlay(choiceContext, card, null);
-        }
+        await MhtActions.PlayOpeningCards(choiceContext, player, forms);
     }
 }

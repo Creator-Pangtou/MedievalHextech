@@ -79,6 +79,24 @@ public static class MhtActions
         }
     }
 
+    // 与海克斯形态符文一致，首回合 AfterPlayerTurnStartLate 自动打出，不补抽。
+    internal static async Task PlayOpeningCards(
+        PlayerChoiceContext context, Player player, IEnumerable<CardModel> cards)
+    {
+        foreach (CardModel card in cards)
+        {
+            if (player.Creature.IsDead) return;
+            if (card.Owner != player ||
+                card.Pile?.Type is not (PileType.Hand or PileType.Draw or PileType.Discard))
+                continue;
+
+            var result = await CardPileCmd.Add(card, PileType.Play);
+            if (!result.success || card.Pile?.Type != PileType.Play) continue;
+
+            await CardCmd.AutoPlay(context, card, null);
+        }
+    }
+
     public static Task Draw(PlayerChoiceContext choiceContext, Player player, decimal count) =>
         count <= 0
             ? Task.CompletedTask

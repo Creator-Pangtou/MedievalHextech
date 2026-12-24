@@ -40,6 +40,30 @@ $list.Add((New-BlankModel $rune))
 if($weak.Invoke($null,@($stone,$null,$null))){throw 'active rune did not intercept hoard'}
 if(!$has.Invoke($null,@($stone))){throw 'missing rune'}
 'Stone holder checks pass'
+$blade=$ext.GetType('MedievalHextech.Characters.Paladin.Prismatic.MhtMyBladeShield',$true)
+$multiplier=$blade.GetMethod('MissingMultiplier',[Reflection.BindingFlags]'NonPublic,Static')
+$breakthrough=New-BlankModel $main.GetType('StS2Mod.PaladinCode.Cards.PaladinBreakthrough',$true)
+foreach($source in @($stone,$breakthrough)){
+    $rate=if([object]::ReferenceEquals($source,$breakthrough)){0.2d}else{0.1d}
+    foreach($layers in -3,0,1,3,5){
+        $got=$multiplier.Invoke($null,@([decimal]$layers,$source))
+        if($layers -le 0){
+            if($null -ne $got){throw 'Blade Shield duplicated native Glory'}
+        }elseif($got -ne (1+$layers*$rate)){throw "Blade Shield Glory multiplier $got for $layers rate $rate"}
+    }
+}
+'Blade Shield multiplier checks pass'
+$openingRunes=@($ext.GetTypes() | Where-Object { $_.Name -match '^Mht(Upgrade(AllKnowing|Divine|Shadow|Ensemble|Plague)Form|BelieveInLight)$' })
+if($openingRunes.Count -ne 6){throw 'Missing opening rune'}
+foreach($type in $openingRunes){
+    $flags=[Reflection.BindingFlags]'NonPublic,Instance'
+    if($type.GetMethod('OnPlayerTurnStartLate',$flags).DeclaringType.Name -eq 'MhtRuneBase' -or
+       $type.GetMethod('OnPlayerTurnStart',$flags).DeclaringType.Name -ne 'MhtRuneBase'){
+        throw "Unexpected opening timing for $type"
+    }
+}
+'All six opening runes use the late turn-start hook'
+
 $thief=$ext.GetType('MedievalHextech.Characters.Thief.Silver.MhtPhantomThief',$true)
 $thief.GetMethod('RegisterField',[Reflection.BindingFlags]'NonPublic,Static').Invoke($null,@())
 $field=$thief.GetField('Free',[Reflection.BindingFlags]'NonPublic,Static').GetValue($null)

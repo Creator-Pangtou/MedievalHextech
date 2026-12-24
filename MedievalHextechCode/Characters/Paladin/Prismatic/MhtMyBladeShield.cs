@@ -1,3 +1,5 @@
+using StS2Mod.PaladinCode.Aura;
+using StS2Mod.PaladinCode.Cards;
 using MedievalHextech.Runes;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -16,6 +18,15 @@ namespace MedievalHextech.Characters.Paladin.Prismatic;
 [MhtRune(MhtCharacter.Paladin, MhtRarity.Prismatic, "STACKING", null, 11, "masterOfDualityRune")]
 public sealed class MhtMyBladeShield : MhtRuneBase
 {
+    // 光环持续触发时没有 cardSource，沿用主模组的光环格挡标记。
+    private static readonly System.Reflection.FieldInfo? AuraBlockDepth =
+        typeof(PaladinAuraCard).GetField("AuraBlockDepth",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+
+    // 只补荣耀未覆盖的一侧。破阵的荣耀倍率翻倍。
+    private static decimal? MissingMultiplier(decimal layers, CardModel? source) =>
+        layers > 0m ? 1m + layers * (source is PaladinBreakthrough ? 0.2m : 0.1m) : null;
+
     protected override IEnumerable<IHoverTip> BuildHoverTips() =>
     [
         HoverTipFactory.FromPower<GloryPower>()
@@ -25,24 +36,28 @@ public sealed class MhtMyBladeShield : MhtRuneBase
         Creature? target, decimal amount, ValueProp props, Creature? dealer,
         CardModel? cardSource, CardPlay? cardPlay)
     {
-        if (dealer != Owner.Creature || !props.IsPoweredAttack())
+        if ((dealer ?? cardSource?.Owner?.Creature) != Owner.Creature || !props.IsPoweredAttack())
         {
             return null;
         }
 
         decimal glory = Owner.Creature.GetPower<GloryPower>()?.Amount ?? 0m;
-        return glory > 0m ? 1m + glory / 100m : null;
+        return MissingMultiplier(glory, cardSource);
     }
 
     protected override decimal? OnModifyBlockMultiplicative(
         Creature target, decimal block, ValueProp props, CardModel? cardSource, CardPlay? cardPlay)
     {
-        if (target != Owner.Creature || cardSource?.Owner != Owner)
+        if (target != Owner.Creature) return null;
+        bool fromOwner = cardSource != null
+            ? cardSource.Owner == Owner
+            : AuraBlockDepth?.GetValue(null) is int depth && depth > 0;
+        if (!fromOwner)
         {
             return null;
         }
 
         decimal glory = Owner.Creature.GetPower<GloryPower>()?.Amount ?? 0m;
-        return glory < 0m ? 1m + Math.Abs(glory) / 100m : null;
+        return MissingMultiplier(-glory, cardSource);
     }
 }
